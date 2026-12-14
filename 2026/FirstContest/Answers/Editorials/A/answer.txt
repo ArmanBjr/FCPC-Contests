@@ -1,0 +1,44 @@
+A. Lab Check-In
+FCPC 2026 / First Contest
+
+Idea
+Count the arrival times that are at most the deadline. The other arrivals are late.
+
+Why it works
+Every arrival passes exactly one of the two branches. Equality belongs to the admitted group, so the two counters give the required partition.
+
+Complexity
+O(n) time and O(1) auxiliary space.
+
+Reference implementation (C++17)
+// =============================================================================
+// FCPC - Ferdowsi University Programming Contest
+// Reference answer
+// Year    : 2026
+// Contest : First Contest
+// Problem : A - Lab Check-In
+// =============================================================================
+
+#include <iostream>
+
+int main() {
+    std::ios::sync_with_stdio(false);
+    std::cin.tie(nullptr);
+
+    int student_count, deadline;
+    std::cin >> student_count >> deadline;
+
+    int admitted = 0;
+    int late = 0;
+    for (int i = 0; i < student_count; ++i) {
+        int arrival;
+        std::cin >> arrival;
+        if (arrival <= deadline) {
+            ++admitted;
+        } else {
+            ++late;
+        }
+    }
+
+    std::cout << admitted << ' ' << late << '\n';
+}

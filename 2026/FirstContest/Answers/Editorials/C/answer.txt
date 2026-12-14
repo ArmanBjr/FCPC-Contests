@@ -1,0 +1,89 @@
+C. Color Cards
+FCPC 2026 / First Contest
+
+Idea
+Make each color a vertex and each card an edge. Choosing a face amounts to choosing one endpoint of an edge. A connected component with v vertices and e edges contributes min(v, e). Maintain this sum over all components with disjoint-set union.
+
+Why it works
+A tree can show e colors by rooting it and choosing the child endpoint of each edge. In a component with a cycle, assign the cycle edges to distinct cycle vertices and attach the remaining vertices with tree edges. A loop or a pair of parallel edges also works as a cycle. These constructions meet the upper bound min(v, e). Update only the components affected by the new card.
+
+Complexity
+O(U + n alpha(U)) time and O(U) auxiliary space for U possible color labels.
+
+Diagram
+Two cards forming a chain show at most two colors. A third card closing the cycle can expose the remaining color.
+
+Reference implementation (C++17)
+// =============================================================================
+// FCPC - Ferdowsi University Programming Contest
+// Reference answer
+// Year    : 2026
+// Contest : First Contest
+// Problem : C - Color Cards
+// =============================================================================
+
+#include <algorithm>
+#include <iostream>
+#include <numeric>
+#include <vector>
+
+class ColorComponents {
+public:
+    explicit ColorComponents(int color_count)
+        : parent(color_count + 1), colors(color_count + 1, 1),
+          cards(color_count + 1, 0) {
+        std::iota(parent.begin(), parent.end(), 0);
+    }
+
+    int add_card(int front, int back) {
+        int first = find(front);
+        int second = find(back);
+        visible -= contribution(first);
+        if (first != second) {
+            visible -= contribution(second);
+            if (colors[first] < colors[second]) {
+                std::swap(first, second);
+            }
+            parent[second] = first;
+            colors[first] += colors[second];
+            cards[first] += cards[second];
+        }
+        ++cards[first];
+        visible += contribution(first);
+        return visible;
+    }
+
+private:
+    int find(int color) {
+        while (parent[color] != color) {
+            parent[color] = parent[parent[color]];
+            color = parent[color];
+        }
+        return color;
+    }
+
+    int contribution(int root) const {
+        // A tree can show one color per card. A component with a cycle
+        // can use the cycle and an attached forest to show every color.
+        return std::min(colors[root], cards[root]);
+    }
+
+    std::vector<int> parent, colors, cards;
+    int visible = 0;
+};
+
+int main() {
+    std::ios::sync_with_stdio(false);
+    std::cin.tie(nullptr);
+
+    int n;
+    std::cin >> n;
+    constexpr int max_color = 100'000;
+    ColorComponents components(max_color);
+    for (int i = 0; i < n; ++i) {
+        int front, back;
+        std::cin >> front >> back;
+        std::cout << components.add_card(front, back)
+                  << (i + 1 == n ? '\n' : ' ');
+    }
+}

@@ -122,7 +122,7 @@ def process_file(path: Path, year: str, contest_label: str, problem: str) -> boo
 def main() -> None:
     changed = 0
     for contest_key, (year, season, label) in CONTEST_META.items():
-        answers_dir = ROOT / contest_key / "Answers"
+        answers_dir = ROOT / "2025" / contest_key / "Answers"
         if not answers_dir.is_dir():
             print(f"skip missing: {answers_dir}")
             continue

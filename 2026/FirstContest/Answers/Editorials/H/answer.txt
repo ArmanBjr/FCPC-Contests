@@ -1,0 +1,43 @@
+H. Campus Bytecode
+FCPC 2026 / First Contest
+
+Idea
+Scan the program from left to right and track the next byte address. Before each uppercase letter, insert enough NOPs to reach the next multiple of four. Then advance one byte for the letter.
+
+Why it works
+An instruction can start no earlier than the first aligned address at or after the current address. Moving it later cannot make any later instruction start earlier. Choosing the first aligned address at every instruction therefore minimizes total padding.
+
+Complexity
+O(L) time and O(1) auxiliary space beyond the input string.
+
+Reference implementation (C++17)
+// =============================================================================
+// FCPC - Ferdowsi University Programming Contest
+// Reference answer
+// Year    : 2026
+// Contest : First Contest
+// Problem : H - Campus Bytecode
+// =============================================================================
+
+#include <iostream>
+#include <string>
+
+int main() {
+    std::ios::sync_with_stdio(false);
+    std::cin.tie(nullptr);
+
+    std::string program;
+    std::cin >> program;
+    int address = 0;
+    int padding = 0;
+    for (char byte : program) {
+        if ('A' <= byte && byte <= 'Z') {
+            const int needed = (4 - address % 4) % 4;
+            padding += needed;
+            address += needed;
+        }
+        ++address;
+    }
+
+    std::cout << padding << '\n';
+}

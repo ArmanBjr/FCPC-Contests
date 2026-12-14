@@ -1,0 +1,685 @@
+// =============================================================================
+// FCPC - Ferdowsi University Programming Contest
+// Reference answer
+// Year    : 2026
+// Contest : First Contest
+// Problem : A - Lab Check-In
+// =============================================================================
+
+#include <iostream>
+
+int main() {
+    std::ios::sync_with_stdio(false);
+    std::cin.tie(nullptr);
+
+    int student_count, deadline;
+    std::cin >> student_count >> deadline;
+
+    int admitted = 0;
+    int late = 0;
+    for (int i = 0; i < student_count; ++i) {
+        int arrival;
+        std::cin >> arrival;
+        if (arrival <= deadline) {
+            ++admitted;
+        } else {
+            ++late;
+        }
+    }
+
+    std::cout << admitted << ' ' << late << '\n';
+}
+
+// =============================================================================
+// FCPC - Ferdowsi University Programming Contest
+// Reference answer
+// Year    : 2026
+// Contest : First Contest
+// Problem : B - Arman's Number Machine
+// =============================================================================
+
+#include <iostream>
+
+int main() {
+    std::ios::sync_with_stdio(false);
+    std::cin.tie(nullptr);
+
+    constexpr long long modulus = 1'000'000'007;
+    long long value;
+    int command_count;
+    std::cin >> value >> command_count;
+
+    for (int i = 0; i < command_count; ++i) {
+        char operation;
+        long long operand;
+        std::cin >> operation >> operand;
+        switch (operation) {
+            case '+': value += operand; break;
+            case '-': value -= operand; break;
+            case '*': value *= operand; break;
+        }
+        value %= modulus;
+        if (value < 0) {
+            value += modulus;
+        }
+    }
+
+    std::cout << value << '\n';
+}
+
+// =============================================================================
+// FCPC - Ferdowsi University Programming Contest
+// Reference answer
+// Year    : 2026
+// Contest : First Contest
+// Problem : C - Color Cards
+// =============================================================================
+
+#include <algorithm>
+#include <iostream>
+#include <numeric>
+#include <vector>
+
+class ColorComponents {
+public:
+    explicit ColorComponents(int color_count)
+        : parent(color_count + 1), colors(color_count + 1, 1),
+          cards(color_count + 1, 0) {
+        std::iota(parent.begin(), parent.end(), 0);
+    }
+
+    int add_card(int front, int back) {
+        int first = find(front);
+        int second = find(back);
+        visible -= contribution(first);
+        if (first != second) {
+            visible -= contribution(second);
+            if (colors[first] < colors[second]) {
+                std::swap(first, second);
+            }
+            parent[second] = first;
+            colors[first] += colors[second];
+            cards[first] += cards[second];
+        }
+        ++cards[first];
+        visible += contribution(first);
+        return visible;
+    }
+
+private:
+    int find(int color) {
+        while (parent[color] != color) {
+            parent[color] = parent[parent[color]];
+            color = parent[color];
+        }
+        return color;
+    }
+
+    int contribution(int root) const {
+        // A tree can show one color per card. A component with a cycle
+        // can use the cycle and an attached forest to show every color.
+        return std::min(colors[root], cards[root]);
+    }
+
+    std::vector<int> parent, colors, cards;
+    int visible = 0;
+};
+
+int main() {
+    std::ios::sync_with_stdio(false);
+    std::cin.tie(nullptr);
+
+    int n;
+    std::cin >> n;
+    constexpr int max_color = 100'000;
+    ColorComponents components(max_color);
+    for (int i = 0; i < n; ++i) {
+        int front, back;
+        std::cin >> front >> back;
+        std::cout << components.add_card(front, back)
+                  << (i + 1 == n ? '\n' : ' ');
+    }
+}
+
+// =============================================================================
+// FCPC - Ferdowsi University Programming Contest
+// Reference answer
+// Year    : 2026
+// Contest : First Contest
+// Problem : D - Darkdown Dispatch
+// =============================================================================
+
+#include <bits/stdc++.h>
+using namespace std;
+
+int main() {
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+    string line;
+    getline(cin, line);
+    int k = stoi(line);
+    vector<string> chunks(k);
+    for (int i = 0; i < k; ++i) {
+        getline(cin, chunks[i]);
+        if (!chunks[i].empty() && chunks[i].back() == '\r') chunks[i].pop_back();  // CRLF safety
+    }
+    vector<long long> t(k);
+    for (int i = 0; i < k; ++i) cin >> t[i];
+
+    string s; vector<long long> at;
+    for (int i = 0; i < k; ++i) {
+        s += chunks[i];
+        at.insert(at.end(), chunks[i].size(), t[i]);
+    }
+
+    long long best = LLONG_MIN, j = 0;
+    auto emit = [&](long long avail) { best = max(best, avail - j); ++j; };
+
+    size_t n = s.size(), i = 0;
+    bool inCode = false;
+    while (i < n) {
+        char c = s[i];
+        if (inCode) {
+            if (c == '`') inCode = false;
+            else emit(at[i]);
+            ++i;
+        } else if (c == '`') {
+            inCode = true; ++i;
+        } else if (c == '\\') {
+            emit(at[i + 1]);  // valid input: a special character follows
+            i += 2;
+        } else if (c == '(' || c == ')' || c == '[' || c == ']') {
+            ++i;
+        } else if (c == ':') {
+            size_t e = i + 1;
+            while (e < n && s[e] != ':') ++e;  // lowercase letters up to closing colon
+            emit(at[e]);
+            i = e + 1;
+        } else {
+            emit(at[i]);
+            ++i;
+        }
+    }
+    cout << best << "\n";
+}
+
+// =============================================================================
+// FCPC - Ferdowsi University Programming Contest
+// Reference answer
+// Year    : 2026
+// Contest : First Contest
+// Problem : E - Campus Kitchen
+// =============================================================================
+
+#include <algorithm>
+#include <iostream>
+#include <limits>
+#include <numeric>
+#include <utility>
+#include <vector>
+
+struct Package {
+    int size;
+    int price;
+};
+
+struct Ingredient {
+    int per_serving;
+    int stock;
+    Package cheaper, other;
+
+    long long purchase_cost(long long servings) const {
+        const long long needed = servings * per_serving - stock;
+        if (needed <= 0) {
+            return 0;
+        }
+
+        // At this count, packages of the other type can be replaced
+        // with equal quantity at no greater cost.
+        const int exchange = cheaper.size / std::gcd(cheaper.size, other.size);
+        long long best = std::numeric_limits<long long>::max();
+        for (int count = 0; count < exchange; ++count) {
+            const long long remaining = std::max(0LL, needed - 1LL * count * other.size);
+            const long long cheaper_count = (remaining + cheaper.size - 1) / cheaper.size;
+            best = std::min(best, 1LL * count * other.price + cheaper_count * cheaper.price);
+        }
+        return best;
+    }
+};
+
+int main() {
+    std::ios::sync_with_stdio(false);
+    std::cin.tie(nullptr);
+
+    int ingredient_count, budget;
+    std::cin >> ingredient_count >> budget;
+    std::vector<Ingredient> ingredients(ingredient_count);
+    for (auto& [per_serving, stock, cheaper, other] : ingredients) {
+        std::cin >> per_serving >> stock
+                 >> cheaper.size >> cheaper.price >> other.size >> other.price;
+        if (cheaper.price * other.size > other.price * cheaper.size) {
+            std::swap(cheaper, other);
+        }
+    }
+
+    const auto affordable = [&](long long servings) {
+        long long spent = 0;
+        for (const Ingredient& ingredient : ingredients) {
+            spent += ingredient.purchase_cost(servings);
+            if (spent > budget) {
+                return false;
+            }
+        }
+        return true;
+    };
+
+    long long low = 0, high = 1;
+    while (affordable(high)) {
+        high *= 2;
+    }
+    while (high - low > 1) {
+        const long long middle = low + (high - low) / 2;
+        if (affordable(middle)) {
+            low = middle;
+        } else {
+            high = middle;
+        }
+    }
+    std::cout << low << '\n';
+}
+
+// =============================================================================
+// FCPC - Ferdowsi University Programming Contest
+// Reference answer
+// Year    : 2026
+// Contest : First Contest
+// Problem : F - Nima's Tunnel Challenge
+// =============================================================================
+
+#include <iostream>
+#include <vector>
+
+int main() {
+    std::ios::sync_with_stdio(false);
+    std::cin.tie(nullptr);
+
+    int panel_count, height;
+    std::cin >> panel_count >> height;
+    std::vector<int> changes(height + 2, 0);
+
+    // Each panel contributes one hit to an inclusive interval of levels.
+    for (int i = 0; i < panel_count; ++i) {
+        int size;
+        std::cin >> size;
+        const bool floor_panel = (i % 2 == 0);
+        const int first = floor_panel ? 1 : height - size + 1;
+        const int last = floor_panel ? size : height;
+        ++changes[first];
+        --changes[last + 1];
+    }
+
+    int hits = 0;
+    int minimum = panel_count + 1;
+    int best_levels = 0;
+    for (int level = 1; level <= height; ++level) {
+        hits += changes[level];
+        if (hits < minimum) {
+            minimum = hits;
+            best_levels = 1;
+        } else if (hits == minimum) {
+            ++best_levels;
+        }
+    }
+    std::cout << minimum << ' ' << best_levels << '\n';
+}
+
+// =============================================================================
+// FCPC - Ferdowsi University Programming Contest
+// Reference answer
+// Year    : 2026
+// Contest : First Contest
+// Problem : G - Wiring the Lab
+// =============================================================================
+
+#include <bits/stdc++.h>
+using namespace std;
+typedef unsigned long long u64;
+
+static char ibuf[1 << 25];
+static int ilen = 0, ipos = 0;
+static inline int gc() {
+    if (ipos == ilen) { ilen = (int)fread(ibuf, 1, sizeof(ibuf), stdin); ipos = 0; if (ilen <= 0) return -1; }
+    return ibuf[ipos++];
+}
+static inline int readInt() {
+    int c = gc();
+    while (c < '0' || c > '9') c = gc();
+    int v = 0;
+    while (c >= '0' && c <= '9') { v = v * 10 + (c - '0'); c = gc(); }
+    return v;
+}
+
+// Sort keys (value << 20 | index) by value; value < 2^28. Two 14-bit passes.
+static void radixByValue(vector<u64>& a) {
+    vector<u64> tmp(a.size());
+    for (int shift = 20; shift < 48; shift += 14) {
+        static unsigned cnt[1 << 14];
+        memset(cnt, 0, sizeof(cnt));
+        for (u64 k : a) ++cnt[(k >> shift) & 16383];
+        unsigned s = 0;
+        for (int i = 0; i < (1 << 14); ++i) { unsigned c = cnt[i]; cnt[i] = s; s += c; }
+        for (u64 k : a) tmp[cnt[(k >> shift) & 16383]++] = k;
+        a.swap(tmp);
+    }
+}
+
+int main() {
+    readInt(); readInt();  // W, H
+    int n = readInt();
+    vector<int> h(n), x(n), y(n);
+    for (int i = 0; i < n; ++i) h[i] = readInt();
+    for (int i = 0; i < n; ++i) { x[i] = readInt(); y[i] = readInt(); }
+    const u64 M = (1u << 20) - 1;
+
+    // supplies sorted by height
+    vector<u64> ks(n);
+    for (int i = 0; i < n; ++i) ks[i] = ((u64)h[i] << 20) | (u64)i;
+    radixByValue(ks);
+    vector<int> sh(n), sid(n);               // sorted heights and supply ids
+    for (int i = 0; i < n; ++i) { sh[i] = int(ks[i] >> 20); sid[i] = int(ks[i] & M); }
+
+    // devices sorted by y; merge with supplies to get positions
+    vector<u64> kd(n);
+    for (int i = 0; i < n; ++i) kd[i] = ((u64)y[i] << 20) | (u64)i;
+    radixByValue(kd);
+    // Fenwick positions: all 2n items sorted by height (ties: any order is fine,
+    // because queries only ask for items strictly below a height).
+    // q[d]   = number of supplies with height < y_d
+    // fpos[d]= Fenwick slot of device d; blk[d] = number of items with height < y_d
+    vector<int> q(n), fpos(n), blk(n);
+    vector<int> sslot(n);                     // Fenwick slot of sorted supply i
+    {
+        int i = 0, j = 0, slot = 0;
+        while (i < n || j < n) {
+            if (j == n || (i < n && (u64)sh[i] < (kd[j] >> 20))) { sslot[i] = slot++; ++i; }
+            else {
+                int d = int(kd[j] & M);
+                q[d] = i; blk[d] = slot; fpos[d] = slot++; ++j;
+            }
+        }
+        // blk for devices with equal y must be the start of the equal block:
+        // supplies with height == y come after the devices (ties go to devices),
+        // and earlier devices with the same y precede it, so fix by scanning.
+        for (int j2 = 1; j2 < n; ++j2) {
+            int d = int(kd[j2] & M), pd = int(kd[j2 - 1] & M);
+            if (y[d] == y[pd]) blk[d] = blk[pd];
+        }
+    }
+    // Prefix sums of the +1/-1 values with a two-level structure that stays in
+    // cache: one signed byte per slot, plus a Fenwick tree over blocks of 256 slots.
+    const int N = 2 * n, B = 256, NB = N / B + 1;
+    vector<signed char> val(N, 0);
+    vector<int> bf(NB + 1, 0);
+    for (int i = 0; i < n; ++i) val[sslot[i]] = 1;
+    for (int d = 0; d < n; ++d) val[fpos[d]] = -1;
+    for (int i = 0; i < N; ++i) bf[i / B + 1] += val[i];
+    for (int i = 1; i <= NB; ++i) { int p = i + (i & -i); if (p <= NB) bf[p] += bf[i]; }
+    auto fadd = [&](int i, int v) {
+        val[i] = (signed char)(val[i] + v);
+        for (int b = i / B + 1; b <= NB; b += b & -b) bf[b] += v;
+    };
+    auto fpre = [&](int i) {  // sum of slots [0, i)
+        int bl = i / B, s = 0;
+        for (int b = bl; b > 0; b -= b & -b) s += bf[b];
+        const signed char* p = val.data() + (size_t)bl * B;
+        for (int k = 0, e = i - bl * B; k < e; ++k) s += p[k];
+        return s;
+    };
+
+    // "next alive" DSU over sorted supplies: up[i] = first alive index >= i (n = none),
+    // dn[i+1] = 1 + last alive index <= i (0 = none).
+    vector<int> up(n + 1), dn(n + 1);
+    iota(up.begin(), up.end(), 0); iota(dn.begin(), dn.end(), 0);
+    auto findUp = [&](int v) { while (up[v] != v) { up[v] = up[up[v]]; v = up[v]; } return v; };
+    auto findDn = [&](int v) { while (dn[v] != v) { dn[v] = dn[dn[v]]; v = dn[v]; } return v; };
+
+    // devices in increasing x
+    vector<u64> kx(n);
+    for (int i = 0; i < n; ++i) kx[i] = ((u64)x[i] << 20) | (u64)i;
+    radixByValue(kx);
+
+    struct Dev { int d, y, q, blk, fpos; };
+    vector<Dev> dv(n);
+    for (int t = 0; t < n; ++t) { int d = int(kx[t] & M); dv[t] = {d, y[d], q[d], blk[d], fpos[d]}; }
+    vector<int> ans(n);
+    for (int t = 0; t < n; ++t) {
+        if (t + 16 < n) {                       // prefetch what iteration t+16 will touch
+            const Dev& P = dv[t + 16];
+            __builtin_prefetch(&up[P.q]); __builtin_prefetch(&dn[P.q]);
+            __builtin_prefetch(&sh[P.q]); __builtin_prefetch(&val[P.blk & ~(B - 1)]);
+            __builtin_prefetch(&val[P.fpos]);
+        }
+        const Dev& D = dv[t];
+        int d = D.d, yy = D.y;
+        int succ = findUp(D.q);              // first alive supply with height >= y
+        int pick;
+        if (succ < n && sh[succ] == yy) pick = succ;                 // straight wire
+        else if (fpre(D.blk) >= 1) pick = findDn(D.q) - 1;           // nearest below
+        else pick = succ;                                              // nearest above
+        ans[sid[pick]] = d;
+        up[pick] = pick + 1; dn[pick + 1] = pick;                      // remove supply
+        fadd(sslot[pick], -1); fadd(D.fpos, +1);                      // remove both items
+    }
+
+    string out; out.resize((size_t)n * 8 + 16);
+    size_t o = 0; char tmp[12];
+    for (int i = 0; i < n; ++i) {
+        int v = ans[i] + 1, l = 0;
+        while (v) { tmp[l++] = char('0' + v % 10); v /= 10; }
+        while (l) out[o++] = tmp[--l];
+        out[o++] = (i + 1 < n ? ' ' : '\n');
+    }
+    fwrite(out.data(), 1, o, stdout);
+}
+
+// =============================================================================
+// FCPC - Ferdowsi University Programming Contest
+// Reference answer
+// Year    : 2026
+// Contest : First Contest
+// Problem : H - Campus Bytecode
+// =============================================================================
+
+#include <iostream>
+#include <string>
+
+int main() {
+    std::ios::sync_with_stdio(false);
+    std::cin.tie(nullptr);
+
+    std::string program;
+    std::cin >> program;
+    int address = 0;
+    int padding = 0;
+    for (char byte : program) {
+        if ('A' <= byte && byte <= 'Z') {
+            const int needed = (4 - address % 4) % 4;
+            padding += needed;
+            address += needed;
+        }
+        ++address;
+    }
+
+    std::cout << padding << '\n';
+}
+
+// =============================================================================
+// FCPC - Ferdowsi University Programming Contest
+// Reference answer
+// Year    : 2026
+// Contest : First Contest
+// Problem : I - The Bracket Tree
+// =============================================================================
+
+#include <algorithm>
+#include <iostream>
+#include <string>
+#include <utility>
+#include <vector>
+
+class BracketPaths {
+public:
+    BracketPaths(std::vector<std::vector<int>> tree, const std::string& labels)
+        : graph(std::move(tree)), weight(labels.size()), parent(labels.size()),
+          size(labels.size()), removed(labels.size(), false),
+          starts(labels.size() + 1), ends(labels.size() + 1) {
+        for (std::size_t i = 0; i < labels.size(); ++i) {
+            weight[i] = labels[i] == '(' ? 1 : -1;
+        }
+    }
+
+    long long count() {
+        std::vector<int> pending{0};
+        long long answer = 0;
+        while (!pending.empty()) {
+            const int root = pending.back();
+            pending.pop_back();
+            const int center = centroid(root);
+            answer += count_through(center);
+            removed[center] = true;
+            for (int neighbor : graph[center]) {
+                if (!removed[neighbor]) {
+                    pending.push_back(neighbor);
+                }
+            }
+        }
+        return answer;
+    }
+
+private:
+    struct Walk {
+        int node, previous;
+        int total;        // Sum from the centroid's child to this node.
+        int min_suffix;   // Minimum suffix including the empty suffix, with the centroid included in the walk.
+        int max_suffix;   // Maximum suffix including the empty suffix, without the centroid.
+    };
+
+    struct Endpoint {
+        int supply, demand;
+    };
+
+    int centroid(int root) {
+        order.clear();
+        order.push_back(root);
+        parent[root] = -1;
+        for (std::size_t i = 0; i < order.size(); ++i) {
+            const int node = order[i];
+            size[node] = 1;
+            for (int next : graph[node]) {
+                if (!removed[next] && next != parent[node]) {
+                    parent[next] = node;
+                    order.push_back(next);
+                }
+            }
+        }
+        for (auto it = order.rbegin(); it != order.rend(); ++it) {
+            const int node = *it;
+            if (parent[node] != -1) {
+                size[parent[node]] += size[node];
+            }
+        }
+        const int half = static_cast<int>(order.size()) / 2;
+        int center = root;
+        bool moved;
+        do {
+            moved = false;
+            for (int next : graph[center]) {
+                if (!removed[next] && parent[next] == center && size[next] > half) {
+                    center = next;
+                    moved = true;
+                    break;
+                }
+            }
+        } while (moved);
+        return center;
+    }
+
+    long long count_through(int center) {
+        std::fill_n(starts.begin(), order.size() + 1, 0);
+        std::fill_n(ends.begin(), order.size() + 1, 0);
+        ends[0] = 1; // The empty suffix represents a path ending at the centroid.
+        const int center_weight = weight[center];
+        if (center_weight == 1) {
+            starts[1] = 1;
+        }
+
+        long long answer = 0;
+        for (int neighbor : graph[center]) {
+            if (removed[neighbor]) {
+                continue;
+            }
+            branch.clear();
+            walk.clear();
+            const int first = weight[neighbor];
+            walk.push_back({neighbor, center, first,
+                std::min(0, std::min(0, center_weight) + first), std::max(0, first)});
+            while (!walk.empty()) {
+                const Walk current = walk.back();
+                walk.pop_back();
+                const int supply = current.min_suffix == 0 ? current.total + center_weight : -1;
+                const int demand = current.max_suffix == 0 ? -current.total : -1;
+                if (supply >= 0) {
+                    answer += ends[supply];
+                }
+                if (demand >= 0) {
+                    answer += starts[demand];
+                }
+                branch.push_back({supply, demand});
+                for (int next : graph[current.node]) {
+                    if (!removed[next] && next != current.previous) {
+                        const int delta = weight[next];
+                        walk.push_back({next, current.node, current.total + delta,
+                            std::min(0, current.min_suffix + delta),
+                            std::max(0, current.max_suffix + delta)});
+                    }
+                }
+            }
+            // Same-branch paths do not pass through this centroid.
+            for (const auto& [supply, demand] : branch) {
+                if (supply >= 0) {
+                    ++starts[supply];
+                }
+                if (demand >= 0) {
+                    ++ends[demand];
+                }
+            }
+        }
+        return answer;
+    }
+
+    std::vector<std::vector<int>> graph;
+    std::vector<int> weight, parent, size;
+    std::vector<bool> removed;
+    std::vector<int> starts, ends, order;
+    std::vector<Walk> walk;
+    std::vector<Endpoint> branch;
+};
+
+int main() {
+    std::ios::sync_with_stdio(false);
+    std::cin.tie(nullptr);
+
+    int n;
+    std::string labels;
+    std::cin >> n >> labels;
+    std::vector<std::vector<int>> graph(n);
+    for (int i = 1; i < n; ++i) {
+        int u, v;
+        std::cin >> u >> v;
+        --u;
+        --v;
+        graph[u].push_back(v);
+        graph[v].push_back(u);
+    }
+    std::cout << BracketPaths(std::move(graph), labels).count() << '\n';
+}

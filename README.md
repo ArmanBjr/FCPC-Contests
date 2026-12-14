@@ -1,67 +1,41 @@
-# FCPC-Contests
+# FCPC Contests
 
-Archive of **official solutions** for the **FCPC** (Ferdowsi University Programming Contest) — a competitive programming contest series at Ferdowsi University of Mashhad.
+Reference solutions for the Ferdowsi University Programming Contest at Ferdowsi University of Mashhad.
 
-This repository is a **solution bank** (مخزن): reference implementations for contest problems, organized by season and round.
+## Contest archives
 
-## Repository layout
+| Archive | Contents |
+|---|---|
+| [2025](2025/) | Four prior contests and two finals rounds. The existing source headers retain their original year metadata. |
+| [2026 First Contest](2026/FirstContest/Answers/) | Editorials and C++17 reference solutions for problems A through I. |
 
-```
-FirstContest/Answers/       → 2024 Season 1
-SecondContest/Answers/      → 2024 Season 2
-ThirdContest/Answers/       → 2024 Season 3
-FourthContest/Answers/      → 2024 Season 4
-Finals/FirstContest/Answers/  → 2024 Finals — Round 1
-Finals/SecondContest/Answers/ → 2024 Finals — Round 2
-```
+### 2026 First Contest
 
-Each answer file is named by problem letter (`A.cpp`, `B.cpp`, …, `I.cpp`, or `E.py` where Python was used).
+- [Complete answer booklet](2026/FirstContest/Answers/answer.pdf) with a cover and linked contents.
+- [All reference code in problem order](2026/FirstContest/Answers/code.txt).
+- Individual editorials with PDF and plain-text versions.
 
-## File header convention
+| Problem | Editorial |
+|---|---|
+| A | [PDF](2026/FirstContest/Answers/Editorials/A/answer.pdf) · [Text](2026/FirstContest/Answers/Editorials/A/answer.txt) |
+| B | [PDF](2026/FirstContest/Answers/Editorials/B/answer.pdf) · [Text](2026/FirstContest/Answers/Editorials/B/answer.txt) |
+| C | [PDF](2026/FirstContest/Answers/Editorials/C/answer.pdf) · [Text](2026/FirstContest/Answers/Editorials/C/answer.txt) |
+| D | [PDF](2026/FirstContest/Answers/Editorials/D/answer.pdf) · [Text](2026/FirstContest/Answers/Editorials/D/answer.txt) |
+| E | [PDF](2026/FirstContest/Answers/Editorials/E/answer.pdf) · [Text](2026/FirstContest/Answers/Editorials/E/answer.txt) |
+| F | [PDF](2026/FirstContest/Answers/Editorials/F/answer.pdf) · [Text](2026/FirstContest/Answers/Editorials/F/answer.txt) |
+| G | [PDF](2026/FirstContest/Answers/Editorials/G/answer.pdf) · [Text](2026/FirstContest/Answers/Editorials/G/answer.txt) |
+| H | [PDF](2026/FirstContest/Answers/Editorials/H/answer.pdf) · [Text](2026/FirstContest/Answers/Editorials/H/answer.txt) |
+| I | [PDF](2026/FirstContest/Answers/Editorials/I/answer.pdf) · [Text](2026/FirstContest/Answers/Editorials/I/answer.txt) |
 
-Every solution starts with a standard header block:
+## Running a solution
 
-```cpp
-// =============================================================================
-// FCPC — Ferdowsi University Programming Contest
-// Archive solution (reference answer)
-// Year    : 2024
-// Contest : Season 1 (First Contest)
-// Problem : A
-// Author  : Arman Bijari
-// Repo    : https://github.com/ArmanBjr/FCPC-Contests
-// =============================================================================
-```
+Compile each C++ solution separately with a C++17 compiler. Programs read standard input and write standard output.
 
-## Build & run (C++)
-
-Solutions use competitive-programming style and typically require a C++17 compiler with `bits/stdc++.h` (GCC/MinGW):
-
-```bash
+~~~sh
 g++ -std=c++17 -O2 A.cpp -o A
 ./A < input.txt
-```
+~~~
 
-Python solutions run directly:
+For Python solutions, run the source directly, for example `python E.py < input.txt`.
 
-```bash
-python E.py < input.txt
-```
-
-## What is in this repo vs. local only
-
-| In GitHub (this repo) | Kept locally only (not pushed) |
-|-----------------------|------------------------------------------|
-| Official answer files (`A.cpp` … `I.cpp` / `.py`) | Test cases (`TestCases/`) |
-| `README.md`, `tools/apply_headers.py` | Problem statements (`Questions/`) |
-| | Admin (registration, expenses, `2026/`) |
-
-Test cases and problem PDFs/LaTeX are intentionally excluded — the repo stays a lightweight **solution archive**.
-
-## Author
-
-**Arman Bijari** — [GitHub](https://github.com/ArmanBjr)
-
-## License
-
-Solutions are provided for educational reference. Contest problem statements remain property of FCPC / FUM.
+Contest statements, judge data and event administration files are kept in the local workspace. See [LICENSE](LICENSE) for the repository license.

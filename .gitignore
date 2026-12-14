@@ -74,7 +74,7 @@ results/tmp/
 *.tar.bz2
 Answers.zip
 
-# Duplicate mirror of contest answers (canonical: FirstContest/, SecondContest/, ...)
+# Duplicate mirror of contest answers
 /Answers/
 
 # Contest materials kept locally (repo = solution archive only)
@@ -84,8 +84,13 @@ Answers.zip
 **/DuringContest/
 **/submissions/
 
-# Local admin / non-archive material (kept on disk, not in repo)
-/2026/
+# Publish only the selected 2026 solution archive. Keep contest operations local.
+/2026/*
+!/2026/FirstContest/
+/2026/FirstContest/*
+!/2026/FirstContest/Answers/
+!/2026/FirstContest/Answers/answer.pdf
+!/2026/FirstContest/Answers/Editorials/*/answer.pdf
 /HazineHa/
 
 # --- Large local data (ignored) ---
